@@ -1,0 +1,22 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { NAV } from '../data/links';
+---
+
+<header class="site-header glass">
+	<a class="brand" href="#home"><img src="/icon.svg" width="42" height="42" alt="" />Consulo</a>
+	<button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+	<nav class="site-nav" id="site-nav" aria-label="Main">
+		{NAV.map((item) => 'links' in item ? (
+			<details name="menu">
+				<summary>{item.label}</summary>
+				<div class="submenu">
+					{item.links.map((link) => <a href={link.href} target="_blank">{link.label}</a>)}
+				</div>
+			</details>
+		) : (
+			<a href={item.href}>{item.label}</a>
+		))}
+	</nav>
+	<ThemeToggle />
+</header>

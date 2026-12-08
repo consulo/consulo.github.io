@@ -1,0 +1,46 @@
+---
+import { THEMES, WIDTHS, shotUrl } from '../data/screenshots';
+import type { Slide } from '../data/slides';
+import Shot from './Shot.astro';
+
+interface Props {
+	slides: Slide[];
+	label: string;
+}
+
+const { slides, label } = Astro.props;
+---
+
+<div class="slider" role="group" aria-roledescription="carousel" aria-label={label}>
+	<div class="slider-frame glass">
+		<div class="slides" tabindex="0" aria-label={label}>
+			{slides.map((slide) => (
+				<div class="slide" data-caption={slide.caption}><Shot name={slide.screenshot} alt={slide.alt} sizes="(max-width: 62rem) 95vw, 44rem" /></div>
+			))}
+		</div>
+	</div>
+	<div class="slider-controls">
+		<p class="slider-caption">{slides[0].caption}</p>
+		<button class="slider-arrow" type="button" data-step="-1" aria-label="Previous screenshot"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m10 3-5 5 5 5" /></svg></button>
+		<button class="slider-arrow" type="button" data-step="1" aria-label="Next screenshot"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
+	</div>
+	<div class="slider-thumbs">
+		{slides.map((slide) => (
+			<button type="button" aria-label={slide.caption} title={slide.caption}>
+				{THEMES.map((theme) => <img class={`only-${theme}`} src={shotUrl(slide.screenshot, theme, WIDTHS[0])} width="240" height="135" loading="lazy" decoding="async" alt="" />)}
+			</button>
+		))}
+	</div>
+</div>
+<script is:inline>
+	// Runs before the first paint, so only the image of the random slide is requested
+	(function () {
+		var slides = document.querySelector('.slides');
+		var index = Math.floor(Math.random() * slides.children.length);
+		slides.scrollLeft = index * slides.clientWidth;
+		// Only the slide on screen does not wait, all other images stay lazy
+		slides.children[index].querySelector('.only-' + document.documentElement.dataset.theme + ' img').loading = 'eager';
+		document.querySelector('.slider-caption').textContent = slides.children[index].dataset.caption;
+		document.querySelectorAll('.slider-thumbs button')[index].setAttribute('aria-current', 'true');
+	})();
+</script>

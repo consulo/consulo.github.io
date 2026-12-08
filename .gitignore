@@ -1,2 +1,7 @@
-/.consulo/workspace.xml
+/.consulo
 /.idea/workspace.xml
+
+node_modules/
+dist/
+.astro/
+.claude/

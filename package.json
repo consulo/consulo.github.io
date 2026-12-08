@@ -1,0 +1,25 @@
+{
+  "name": "consulo-io",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro check && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource/fira-code": "^5.3.1",
+    "astro": "^7.4.14",
+    "bootstrap-icons": "^1.13.2",
+    "devicon": "^2.18.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.7",
+    "typescript": "^6.0.3"
+  }
+}
