@@ -1,0 +1,22 @@
+---
+import type { TechIcon } from '../data/icons';
+
+/** A row of icons that walks slowly to the side. The list is drawn twice, so the loop has no seam. */
+interface Props {
+	icons: TechIcon[];
+	label: string;
+	reverse?: boolean;
+}
+
+const { icons, label, reverse = false } = Astro.props;
+---
+
+<div class:list={['icon-row', { reverse }]}>
+	{[false, true].map((copy) => (
+		<ul aria-label={copy ? undefined : label} aria-hidden={copy ? 'true' : undefined}>
+			{icons.map(({ name, icon, mono }) => (
+				<li><img class:list={{ mono }} src={`/icons/${icon}.svg`} width="28" height="28" alt="" />{name}</li>
+			))}
+		</ul>
+	))}
+</div>

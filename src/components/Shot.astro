@@ -1,0 +1,19 @@
+---
+import { THEMES, shotSrcset, shotUrl } from '../data/screenshots';
+
+/** A screenshot with one file for each theme. A click opens it large, see lightbox.ts. */
+interface Props {
+	name: string;
+	alt: string;
+	/** How wide the image is on the page, for the choice of the file */
+	sizes?: string;
+}
+
+const { name, alt, sizes = '(max-width: 80rem) 95vw, 75rem' } = Astro.props;
+---
+
+{THEMES.map((theme) => (
+	<a class={`shot only-${theme}`} href={shotUrl(name, theme)} title="Open large">
+		<img sizes={sizes} srcset={shotSrcset(name, theme)} src={shotUrl(name, theme)} width="1920" height="1080" loading="lazy" decoding="async" alt={alt} />
+	</a>
+))}

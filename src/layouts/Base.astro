@@ -1,0 +1,90 @@
+---
+import '@fontsource-variable/inter/index.css';
+import '@fontsource/fira-code/latin-400.css';
+import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import '../styles/main.css';
+import Analytics from '../components/Analytics.astro';
+import GitHubCorner from '../components/GitHubCorner.astro';
+import Header from '../components/Header.astro';
+import { SITES } from '../data/links';
+
+interface Props {
+	title: string;
+	description: string;
+}
+
+const { title, description } = Astro.props;
+const url = new URL(Astro.url.pathname.replace(/\/index(\.html)?$/, '/'), Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+	<head>
+		<meta charset="utf-8" />
+		<title>{title}</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content={description} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={new URL('/favicon_large.png', Astro.site)} />
+		<meta property="og:url" content={url} />
+		<link rel="canonical" href={url} />
+		<link rel="shortcut icon" type="image/png" href="/favicon.png?v=2" />
+		<link rel="apple-touch-icon" href="/favicon_large.png?v=2" />
+		<link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+		<script is:inline>
+			// Everything that changes the first picture of the page is decided here, before it is painted
+			(function () {
+				var root = document.documentElement;
+
+				var stored = null;
+				try { stored = localStorage.getItem('theme'); } catch (e) {}
+				root.dataset.theme = stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+				var ua = navigator.userAgent;
+				var os = /Android|iPhone|iPad/.test(ua) ? '' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'macos'
+					: /Haiku/.test(ua) ? 'haiku' : /Linux|X11/.test(ua) ? 'linux' : '';
+				if (os) root.dataset.os = os;
+
+				// On wide screens a card has no place of its own, its screen has: see "One section, one screen" in main.css
+				if (/^#(desktop|vscode|lsp|docker|chrome)$/.test(location.hash) && matchMedia('(min-width: 62.01rem) and (min-height: 38rem)').matches) {
+					history.replaceState(history.state, '', '#download');
+				}
+
+				// With a section in the address, the start of the page must not flash by first. Ends at the end of the body.
+				if (location.hash) root.classList.add('arriving');
+
+				// Animations start after the page has found its place
+				addEventListener('load', function () {
+					setTimeout(function () { root.classList.add('ready'); }, 100);
+				});
+			})();
+		</script>
+	</head>
+	<body>
+		<a class="skip" href="#home">Skip to content</a>
+		<GitHubCorner />
+		<Header />
+		<slot />
+		<footer>
+			<div class="wrap site-footer">
+				<p>Consulo started in 2013 as a fork of IntelliJ IDEA Community Edition.</p>
+				<nav aria-label="Consulo sites">
+					{SITES.map((site) => <a href={`https://${site}`}>{site}</a>)}
+				</nav>
+			</div>
+		</footer>
+		<script is:inline>
+			(function () {
+				if (!document.documentElement.classList.contains('arriving')) return;
+				var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+				if (target) target.scrollIntoView();
+				document.documentElement.classList.remove('arriving');
+			})();
+		</script>
+		<script>
+			import '../scripts/site';
+		</script>
+		<Analytics />
+	</body>
+</html>

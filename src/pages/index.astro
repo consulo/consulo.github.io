@@ -1,0 +1,188 @@
+---
+import Command from '../components/Command.astro';
+import Icon from '../components/Icon.astro';
+import IconRow from '../components/IconRow.astro';
+import Lightbox from '../components/Lightbox.astro';
+import Shot from '../components/Shot.astro';
+import Slider from '../components/Slider.astro';
+import { PLATFORMS, downloadUrl } from '../data/downloads';
+import { LANGUAGE_ICONS, TOOL_ICONS } from '../data/icons';
+import { LANGUAGES } from '../data/languages';
+import { COMMANDS, MARKETPLACE, OPEN_VSX } from '../data/links';
+import { SLIDES } from '../data/slides';
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+	title="Consulo - a multi-language IDE"
+	description="One code engine, wherever you code. Download the cross-platform, fully open source IDE, or use it in the browser and as a language server in other editors."
+>
+	<main>
+		<section class="wrap hero" id="home">
+			<div class="hero-text">
+				<ul class="facts">
+					<li><a href="https://github.com/consulo/consulo"><Icon name="github" />Fully open source</a></li>
+					<li>{PLATFORMS.map(({ icon }) => <Icon name={icon} />)}Cross-platform</li>
+				</ul>
+				<h1>One code engine, wherever you code</h1>
+				<p class="lead">Use Consulo as a desktop IDE, in the browser with Docker, or as a language server (LSP) inside VS Code, VSCodium and other editors.</p>
+				<div class="get">
+					<a class="button os-label" href="#download"><Icon name="download" />Download Consulo</a>
+					{PLATFORMS.map(({ id, name, builds }) => (
+						<a class="button os-label main-download" data-os={id} href={downloadUrl(builds[0].id)} data-builds={JSON.stringify(builds.filter((build) => build.java).map((build) => ({ arch: build.arch, url: downloadUrl(build.id) })))}>
+							<Icon name="download" />
+							<span>Download for {name}<small><span class="arch">{builds[0].arch}</span>, {builds[0].format}</small></span>
+						</a>
+					))}
+					<a class="button button-quiet" href="#download">Other builds</a>
+					<p>Or get the extension for <a href={MARKETPLACE}>VS Code</a> or <a href={OPEN_VSX}>VSCodium</a>, the <a href="#lsp">LSP server</a>, or <a href="#docker">Docker</a></p>
+				</div>
+			</div>
+			<Slider slides={SLIDES} label="Screenshots" />
+		</section>
+
+		<section class="wrap" id="languages" aria-labelledby="languages-title">
+			<div class="section-head">
+				<h2 id="languages-title">Every language is a plugin</h2>
+				<p><a href="https://github.com/consulo/consulo/blob/master/FUNCTIONALITY.md">What each one supports</a></p>
+			</div>
+			<div class="icon-rows">
+				<IconRow icons={LANGUAGE_ICONS} label="Languages" />
+				<IconRow icons={TOOL_ICONS} label="Frameworks and tools" reverse />
+			</div>
+			<div class="languages glass">
+				<div class="tabs" role="tablist" aria-labelledby="languages-title">
+					{LANGUAGES.map((language, i) => (
+						<button type="button" role="tab" id={`tab-${language.id}`} aria-controls={`panel-${language.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{language.name}</button>
+					))}
+				</div>
+				{LANGUAGES.map((language, i) => (
+					<div role="tabpanel" id={`panel-${language.id}`} aria-labelledby={`tab-${language.id}`} hidden={i !== 0}>
+						<div>
+							<h3>{language.name}</h3>
+							<p>{language.text}</p>
+							<p class="links"><a href={`https://github.com/consulo/${language.repository}`}>{language.name} plugin</a></p>
+						</div>
+						<Shot name={language.screenshot} alt={language.alt} sizes="(max-width: 62rem) 95vw, 44rem" />
+					</div>
+				))}
+			</div>
+		</section>
+
+		<section class="wrap download" id="download" aria-labelledby="download-title">
+			<div class="section-head">
+				<h2 id="download-title">Download</h2>
+				<p>Free and fully open source</p>
+			</div>
+			<div class="download-cards">
+				<div class="card glass wide" id="desktop">
+					{PLATFORMS.map((platform) => (
+						<div class="pick" data-os={platform.id}>
+							<h3><Icon name={platform.icon} />Consulo IDE for {platform.name}</h3>
+							{platform.builds.slice(0, 2).map((build) => (
+								<a class="build" href={downloadUrl(build.id)}><Icon name="download" /><b>{build.arch}</b><span>{build.note ?? 'ARM'}</span><span class="format">{build.format}</span></a>
+							))}
+						</div>
+					))}
+					<div class="pick" data-os="haiku">
+						<h3><Icon name="haiku" />Consulo IDE for Haiku</h3>
+						<p>There is no Haiku build yet. Use the <a href={downloadUrl('linux.no.jre')}>Linux build without Java</a>.</p>
+					</div>
+					<p>About 250 MB, Java included. <button class="link-button" id="open-builds" type="button">All systems and builds</button></p>
+				</div>
+				<div class="card glass wide" id="vscode">
+					<h3><Icon name="vscode" />VS Code and VSCodium</h3>
+					<p>Consulo's analysis, refactorings and plugins in your editor. From the <a href={MARKETPLACE}>VS Code Marketplace</a> or <a href={OPEN_VSX}>Open VSX</a>.</p>
+					<Command text={COMMANDS.code} />
+					<Command text={COMMANDS.codium} />
+				</div>
+				<div class="card glass" id="lsp">
+					<h3><Icon name="braces" />Other editors with LSP</h3>
+					<p>A language server for any editor that supports LSP. Needs Java 25 or newer.</p>
+					<p class="links"><a href={downloadUrl('lsp.server')}>Download LSP server</a></p>
+				</div>
+				<div class="card glass" id="docker">
+					<h3><Icon name="docker" />Web IDE in Docker</h3>
+					<p>Run <a href="https://hub.docker.com/r/consuloide/consulo">the image</a>, then open <a href="http://localhost:8080">localhost:8080</a>.</p>
+					<Command text={COMMANDS.docker} />
+				</div>
+				<div class="card glass" id="chrome">
+					<h3><Icon name="browser-chrome" />Chrome debugger</h3>
+					<p>Debug JavaScript in Chrome and other Chromium browsers from the IDE.</p>
+					<p class="links"><a href="https://chromewebstore.google.com/detail/consulo-debugger-extensio/ckofobmpgipbjjoddoppjknaadicajjn">Get the extension</a></p>
+				</div>
+			</div>
+		</section>
+
+		<section class="wrap community" id="community" aria-labelledby="community-title">
+			<div class="section-head">
+				<h2 id="community-title">Community</h2>
+				<p>Everyone can ask, report and contribute</p>
+			</div>
+			<div class="community-cards">
+				<div class="card glass">
+					<h3><Icon name="question-circle" />Ask a question</h3>
+					<p>Discussions on GitHub are the project forum.</p>
+					<p class="links"><a href="https://github.com/consulo/consulo/discussions">Open discussions</a></p>
+				</div>
+				<div class="card glass">
+					<h3><Icon name="bug" />Report an issue</h3>
+					<p>Each plugin has its own repository. The contributing guide helps you pick the right one.</p>
+					<p class="links"><a href="https://github.com/consulo/consulo/blob/master/CONTRIBUTING.md">Contributing guide</a></p>
+				</div>
+				<div class="card glass">
+					<h3><Icon name="puzzle" />Write a plugin</h3>
+					<p>The starter guide covers setup and the plugin API.</p>
+					<p class="links"><a href="https://consulo.dev/">Starter guide</a></p>
+				</div>
+				<div class="card glass">
+					<h3><Icon name="code-slash" />Read the source</h3>
+					<p>The platform, the plugins and the VS Code extension are all on GitHub.</p>
+					<p class="links"><a href="https://github.com/consulo/consulo">Platform</a> <a href="https://github.com/consulo?tab=repositories">Plugins</a> <a href="https://github.com/consulo/vscode-consulo">Extension</a></p>
+				</div>
+				<div class="card glass discord">
+					<div class="section-head">
+						<h3><Icon name="discord" />Chat on Discord</h3>
+						<p class="links"><a href="https://discord.gg/Ab3Ka5gTFv">Join</a></p>
+					</div>
+					<p id="discord-count">Talk to the developers and other users.</p>
+					<ul class="members" id="discord-members" aria-label="Members online"></ul>
+				</div>
+			</div>
+		</section>
+	</main>
+	<Lightbox />
+	<dialog class="sheet builds" id="builds" aria-labelledby="builds-title">
+		<div class="section-head">
+			<h2 id="builds-title">All systems and builds</h2>
+			<button class="link-button" type="button">Close</button>
+		</div>
+		<table>
+			<thead>
+				<tr><th scope="col">Processor</th><th scope="col">Java</th><th scope="col">Format</th><th scope="col">File</th></tr>
+			</thead>
+			{PLATFORMS.map((platform) => (
+				<tbody id={platform.id}>
+					<tr class="group"><th colspan="4" scope="rowgroup"><Icon name={platform.icon} />{platform.name}{platform.requires && <span>{platform.requires}</span>}</th></tr>
+					{platform.builds.map((build) => (
+						<tr>
+							<td>{build.arch}{build.note && <span>{build.note}</span>}</td>
+							<td>{build.java ? 'Included' : 'Needs Java 25 or newer'}</td>
+							<td>{build.format}</td>
+							<td><a href={downloadUrl(build.id)} aria-label={`Download for ${platform.name}, ${build.arch}, ${build.java ? 'Java included' : 'without Java'}`}>Download</a></td>
+						</tr>
+					))}
+				</tbody>
+			))}
+			<tbody id="haiku">
+				<tr class="group"><th colspan="4" scope="rowgroup"><Icon name="haiku" />Haiku</th></tr>
+				<tr><td colspan="4">Use the Linux build without Java for now. Progress is tracked in <a href="https://github.com/consulo/consulo/issues/975">issue 975</a>.</td></tr>
+			</tbody>
+		</table>
+
+	</dialog>
+</Base>
+
+<script>
+	import '../scripts/home';
+</script>

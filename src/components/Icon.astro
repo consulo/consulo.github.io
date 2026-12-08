@@ -1,0 +1,18 @@
+---
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/** An icon in the colour of the text: a file from src/icons, or the one with this name from bootstrap-icons. */
+interface Props {
+	name: string;
+}
+
+const { name } = Astro.props;
+const own = join(process.cwd(), 'src/icons', `${name}.svg`);
+const file = existsSync(own) ? own : join(process.cwd(), 'node_modules/bootstrap-icons/icons', `${name}.svg`);
+const svg = readFileSync(file, 'utf8');
+const viewBox = svg.match(/viewBox="([^"]+)"/)?.[1];
+const shapes = svg.replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, '').trim();
+---
+
+<svg class="icon" viewBox={viewBox} fill="currentColor" aria-hidden="true" set:html={shapes} />
